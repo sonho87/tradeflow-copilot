@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeFlow Copilot</title>
+  <style>
+    :root { --navy:#1F3864; --blue:#2E75B6; --bg:#f6f8fb; --card:#fff; --muted:#555; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, system-ui, sans-serif; margin:0; background:var(--bg); color:#1a1a1a; }
+    header { background:var(--navy); color:#fff; padding:18px 24px; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:4px 0 0; font-size:13px; opacity:.85; }
+    main { max-width:760px; margin:0 auto; padding:24px 16px 120px; }
+    .msg { background:var(--card); border:1px solid #e3e8ef; border-radius:12px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; line-height:1.5; }
+    .msg.user { background:#eaf1fb; border-color:#cfe0f7; }
+    .msg .who { font-size:11px; font-weight:bold; color:var(--blue); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+    form { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e3e8ef; padding:14px 16px; }
+    .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
+    input { flex:1; padding:12px 14px; border:1px solid #cfd6e0; border-radius:10px; font-size:15px; }
+    button { padding:12px 20px; background:var(--blue); color:#fff; border:0; border-radius:10px; font-size:15px; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:default; }
+    .hint { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TradeFlow Copilot</h1>
+    <p>Agentic RAG assistant for cross-border trade &amp; customs compliance — answers with cited sources.</p>
+  </header>
+  <main id="chat">
+    <div class="msg">
+      <div class="who">Copilot</div>
+      Ask me about HS codes, import duties, Incoterms, required documents, or FTA/CEPA rules.
+      <br /><span class="hint">e.g. "What documents do I need to import garments into the UAE?"</span>
+    </div>
+  </main>
+  <form id="form">
+    <div class="row">
+      <input id="q" autocomplete="off" placeholder="Ask a trade-compliance question..." />
+      <button id="send" type="submit">Ask</button>
+    </div>
+  </form>
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('q');
+    const btn = document.getElementById('send');
+
+    function add(text, who, cls) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + (cls || '');
+      d.innerHTML = '<div class="who"></div>';
+      d.querySelector('.who').textContent = who;
+      d.appendChild(document.createTextNode(text));
+      chat.appendChild(d);
+      window.scrollTo(0, document.body.scrollHeight);
+      return d;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      add(q, 'You', 'user');
+      input.value = '';
+      btn.disabled = true;
+      const thinking = add('Thinking…', 'Copilot');
+      try {
+        const r = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await r.json();
+        thinking.remove();
+        add(data.answer || 'No answer.', 'Copilot');
+      } catch (err) {
+        thinking.remove();
+        add('Error: ' + err.message, 'Copilot');
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

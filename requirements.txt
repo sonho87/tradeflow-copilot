@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+langgraph
+langchain
+langchain-openai
+langchain-anthropic
+langchain-chroma
+langchain-community
+chromadb
+pypdf
+python-dotenv
+langchain-google-genai
+langchain-deepseek

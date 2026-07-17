@@ -1,0 +1,167 @@
+Customs-Holds Playbook
+A customs hold means Customs or another government agency has paused release of the shipment for review, additional documents, regulatory verification, or inspection. Treat every hold as a timed incident: establish the exact hold reason first, assign one owner, provide only accurate evidence, and monitor storage, demurrage, detention, and delivery deadlines daily. Cargo can be selected for examination even when the documents appear correct.
+
+The goal is not to argue immediately. The goal is to identify the specific issue, reconcile the data, correct what is genuinely wrong, and send a complete evidence pack through the customs broker or official portal.
+
+First 60 Minutes
+When the broker, freight forwarder, carrier, or customs portal reports a hold, request the exact hold code, agency name, entry number, message text, deadline, and requested action. Do not accept “Customs hold” as the explanation; ask whether it is a document review, valuation query, tariff-classification issue, permit hold, security hold, or physical examination. U.S. Customs holds may be used to stop cargo movement or obtain documents supporting another government agency’s licensing review.
+
+Immediately create a hold file containing:
+
+Entry number, B/L or AWB number, container number, and seal number
+
+Port/airport, terminal, free-time expiry, and estimated daily charges
+
+Customs broker contact, carrier contact, and importer decision-maker
+
+Hold reason, date and time raised, agency, deadline, and next action
+
+Commercial invoice, packing list, PO, sales contract, B/L or AWB, Certificate of Origin, licence/permit, product catalogue, and payment evidence
+
+A written action log: who contacted whom, what was submitted, and when
+
+Do not send revised documents until you identify the root cause. A careless “correction” can create a second discrepancy or appear as an attempt to change a declaration after Customs has questioned it.
+
+Five Main Hold Reasons
+In practice, most operational holds fall into five working categories. A single shipment may involve more than one category.
+
+1. Document Discrepancy
+A document-discrepancy hold arises when the commercial invoice, packing list, transport document, manifest, customs declaration, or Certificate of Origin contains inconsistent information. Typical triggers include a different consignee name, wrong importer code, mismatched carton count, inconsistent weights, incomplete product descriptions, differing origin, or a B/L that does not match the filed entry.
+
+Check first:
+
+Legal importer/consignee name, address, tax ID, importer code, and broker authorization
+
+Invoice quantity and package count versus packing list
+
+Packing-list package count and gross weight versus B/L or AWB
+
+Container number and seal number versus carrier arrival notice
+
+Port of loading, port of discharge, shipment date, and Incoterm
+
+Country of origin versus country of export
+
+Item description, model, SKU, and unit of measure across all documents
+
+Fix: identify the source document that is wrong, obtain an amended invoice, packing list, B/L amendment, or corrected declaration as appropriate, and submit the correction with a short explanation. In the UK, for example, import declaration amendments or cancellations must be requested through HMRC’s stated process; importer-detail errors have a specific correction route.
+
+2. Valuation Query
+A valuation query means Customs doubts whether the declared customs value is acceptable. This can happen when unit prices are unusually low, discounts are unexplained, parties are related, freight or insurance is missing from the dutiable value, invoice totals do not calculate correctly, or a transaction looks inconsistent with comparable imports.
+
+Check first:
+
+Invoice total: quantity multiplied by unit price, less legitimate documented discount
+
+Correct currency and exchange-rate treatment
+
+Incoterm: whether freight, insurance, packing, assists, commissions, royalties, or tooling should be added to customs value
+
+Purchase order, sales contract, quotation, and supplier price list
+
+Bank remittance, letter of credit, payment advice, or open-account payment proof
+
+Relationship between buyer and supplier, if related parties
+
+Prior import prices for the same SKU, country of origin, and supplier
+
+Fix: provide an evidence pack: PO, contract, invoice, proof of payment, bank remittance, catalogue, price list, freight invoice, insurance certificate, and explanation of any discount or price change. Never fabricate a revised invoice value simply to match a customs officer’s expectation. If the original value is correct, support it with commercial evidence.
+
+3. HS-Code Dispute
+An HS-code hold occurs when Customs believes the declared classification does not match the actual product. This can change duty, tax, licensing, trade-remedy exposure, or product-control requirements. Vague descriptions—such as “accessories,” “electronics,” or “machine parts”—frequently make classification review more likely.
+
+Check first:
+
+HS code against the exact commercial description
+
+Model, function, materials, composition, technical specification, and end use
+
+Product photos, catalogue, user manual, and manufacturer datasheet
+
+Chapter notes, heading wording, subheading wording, and exclusion notes
+
+Whether the item is complete, incomplete, unassembled, a part, an accessory, or a retail set
+
+Whether the code triggers anti-dumping duty, quota, licence, safety standard, or other agency control
+
+Fix: submit a classification rationale, not merely “the supplier gave us this code.” Include product photos, specifications, manufacturer declaration, catalogue, prior rulings where available, and the tariff logic. If Customs insists on a different classification, preserve the records for a post-entry challenge with a customs specialist. In the U.S., a protest can challenge Customs’ decision on classification, appraised value, or liquidation; the standard protest window is generally 180 days from liquidation or the decision being protested.
+
+4. Missing Licence or Permit
+This hold occurs when goods need approval from a customs partner agency or regulator, but the licence, registration, test report, certificate, or declaration is missing, expired, invalid, or not matched to the shipment. Common categories include food, plant and animal products, chemicals, medical devices, batteries, telecom or radio equipment, consumer safety products, controlled technology, and restricted goods.
+
+Check first:
+
+HS code and regulatory-product mapping
+
+Licence holder/importer name and registration number
+
+Product model, batch, quantity, country of origin, and validity date
+
+Required test reports, labelling, safety certificates, MSDS/SDS, and conformity documents
+
+Whether pre-arrival filing, product registration, or prior approval was mandatory
+
+Whether the imported product exactly matches the permit—not merely a similar product
+
+Fix: submit the valid permit and matching technical documents. If the permit does not exist, ask the broker whether post-arrival application is legally possible; do not assume it is. Some products may require re-export, destruction, or formal regularization rather than release.
+
+5. Random or Physical Inspection
+A physical inspection can be random, risk-based, intelligence-led, security-driven, or triggered by inconsistencies. It does not automatically mean fraud or an error. Customs has authority to physically examine arriving cargo, and an examination checks whether the goods, quantities, markings, origin, and packaging match the declaration.
+
+Check first:
+
+Is the hold a document review only, non-intrusive scan, tailgate check, intensive examination, or agency inspection?
+
+Is Customs asking the terminal to move the container to an exam site?
+
+Which party pays examination, drayage, handling, unpacking, reloading, storage, or inspection charges?
+
+Are there seal integrity issues, damage, shortages, or suspicious packages?
+
+Does the packing list allow Customs to locate each SKU and carton quickly?
+
+Fix: authorize movement and examination promptly where required, provide a carton-level packing list, arrange labour if the terminal requires it, and photograph cargo condition and seal status. Reconcile the examination findings immediately against the packing list and invoices. Do not alter, open, unload, or reseal cargo without carrier, terminal, and Customs authorization.
+
+Line-by-Line Reconciliation
+Use one reconciliation sheet and review each customs line, not only the shipment total. The core chain is:
+
+PO ↔ Commercial Invoice ↔ Packing List ↔ B/L or AWB ↔ Customs Declaration
+
+For each SKU or invoice line, compare:
+
+Check field	What must match
+Buyer, seller, importer, consignee	Legal names, addresses, registration/importer numbers
+Product identity	Description, brand, model, SKU, technical character
+Classification	HS code and any destination tariff extension
+Quantity	PO quantity, invoiced quantity, packed quantity, declared quantity
+Packaging	Cartons/pallets/crates; carton marks; package totals
+Weight and volume	Net/gross weight and CBM must be commercially credible
+Value	Unit price × quantity, discounts, invoice total, currency
+Origin	Country of origin, origin proof, preference claim
+Transport	B/L or AWB number, vessel/flight, ports, container and seal
+Trade term	Incoterm, named place, freight and insurance responsibility
+Build the sheet from the invoice first, then link every packing-list carton and transport-document package to an invoice line. If 400 cartons hold 20,000 units, the carton-level quantity total must equal the invoice quantity; the B/L package count must equal the packing-list total. If one document says “2,000 kg” and another says “20,000 kg,” stop and resolve it before responding.
+
+Keep Cargo Moving
+Calculate the daily cost of delay: terminal storage, demurrage, detention, exam fees, delivery rescheduling, warehouse labour, production stoppage, and lost sales. Escalate daily if the hold threatens free time.
+
+However, do not treat “pay duty under protest or use a bond” as a universal solution. Procedures vary by country, type of decision, and whether the cargo is legally admissible. In the U.S., disputes over classification or value may be challenged through a formal protest after a customs decision, but the importer must follow the legal process and deadline.
+
+Use a bond, duty payment, provisional release, amendment, appeal, or protest only after written advice from the licensed customs broker or customs counsel in the importing country. If the hold concerns a missing safety, health, or controlled-goods permit, paying duty will not make non-compliant goods releasable.
+
+Prevent Repeat Holds
+Close every hold with a short corrective-and-preventive-action review:
+
+Record the exact root cause, financial cost, days delayed, and final resolution.
+
+Add the failure point to the pre-shipment checklist and broker filing instructions.
+
+Create approved product master data: SKU, description, HS code, origin, licence status, valuation basis, and supporting documents.
+
+Require draft-document approval before cargo is loaded or handed to the carrier.
+
+Audit supplier documents against the PO for every first shipment, new SKU, new supplier, new origin, or high-value shipment.
+
+Review recurring brokers and suppliers by hold rate, document-error rate, and response time.
+
+A low-hold operation is not one that never receives inspections. It is one that can respond within hours with a clean, consistent, evidence-backed shipment file.

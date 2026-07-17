@@ -1,0 +1,170 @@
+Import Documents Checklist
+An import shipment clears Customs only when the documents tell one consistent story: who sold the goods, what the goods are, where they came from, how many were shipped, what they are worth, how they travelled, and whether they meet import regulations. The core documents are the commercial invoice, packing list, transport document—Bill of Lading or Air Waybill—and the customs import declaration; certificates, licences, and permits apply based on the product, origin, and importing country.
+
+This checklist is written as an SOP for an importer or logistics team. It applies broadly to India, the United States, the United Kingdom, Canada, GCC countries, and other major import markets, but country- and product-specific requirements must always be checked before shipment.
+
+Pre-Shipment Controls
+Before the supplier ships, obtain draft copies of all documents. Do not wait for the vessel to arrive or the aircraft to land.
+
+Confirm these master details across every document:
+
+Importer legal name, address, tax/import registration number, and consignee details
+
+Supplier/exporter legal name and address
+
+Purchase order number and sales-contract reference
+
+Incoterm, exact named place, and Incoterms® 2020 version
+
+Product description, brand, model, and SKU
+
+Country of origin—not merely country of export
+
+HS classification and destination-country tariff code
+
+Quantity, unit price, currency, total value, and payment terms
+
+Package count, gross weight, net weight, dimensions, and total CBM
+
+Port or airport of loading, port or airport of discharge, and final destination
+
+Container number, seal number, or AWB number
+
+A mismatch in names, product descriptions, quantities, values, origin, or package counts can trigger a customs query, physical examination, value reassessment, or cargo hold. The import declaration is supported by documents such as the transport document and invoice showing consignee, goods description, and quantity.
+
+Commercial Invoice
+The commercial invoice is the seller’s formal bill for the goods. Customs uses it as the primary source for declaring the transaction value, product details, buyer and seller, origin, and delivery terms. It is not the same as a proforma invoice: the proforma invoice is a quotation or pre-shipment commercial offer, while the commercial invoice supports the actual import entry.
+
+The invoice should include:
+
+Seller/exporter and buyer/importer names and full addresses
+
+Invoice number, invoice date, PO number, and contract reference
+
+Detailed product description, model, brand, SKU, and HS code where required
+
+Country of origin for each item
+
+Quantity, unit of measure, unit price, line value, and invoice total
+
+Currency and payment terms
+
+Incoterm and named place, for example, “CIF Jebel Ali Port, Incoterms® 2020”
+
+Freight, insurance, packing, discount, commission, royalty, assist, or other value components where separately charged
+
+Signature or declaration where the importing country requires it
+
+What Customs checks: whether the seller and buyer appear genuine and related-party pricing needs review; whether description supports the HS code; whether unit price is commercially reasonable; whether the declared value includes required additions; whether currency conversion is correct; and whether origin, Incoterm, and quantity agree with all supporting records.
+
+Never use descriptions such as “samples,” “electronics,” “spare parts,” “accessories,” or “general merchandise” if they do not identify the actual item. Write “Bluetooth wireless earphones with charging case,” “stainless-steel insulated vacuum flask,” or “LED bulb, 9W, 220–240V,” as applicable.
+
+Packing List
+The packing list describes the physical shipment. It normally does not state unit pricing, but it tells Customs, the carrier, warehouse, and receiving team exactly how the goods are packed. It is especially important for inspections, container unloading, claims, inventory receipt, and warehouse put-away.
+
+A proper packing list should show:
+
+Invoice number and date, PO number, shipper, consignee, and shipment reference
+
+Container number and seal number for FCL cargo
+
+Total cartons, pallets, crates, drums, or bundles
+
+Package marks and numbers, for example, “Carton 1 of 250”
+
+SKU/model-wise quantity in each carton or pallet
+
+Carton dimensions and cubic measurement
+
+Net weight and gross weight per package and total
+
+Country of origin, if required
+
+Pallet count and packaging type, including whether wood packaging is used
+
+What Customs checks: package count against the Bill of Lading or Air Waybill; quantity against the commercial invoice; gross weight against carrier manifest data; and whether the cargo inspected physically matches the packing-list description. If the invoice says 10,000 units but the packing list supports only 9,600 units, clearance can stop until corrected.
+
+For FCL cargo, confirm that container and seal numbers in the packing list match the Bill of Lading, supplier’s loading photographs, and the shipping line’s arrival notice.
+
+Bill of Lading or AWB
+A Bill of Lading (B/L) is used for sea freight. It is issued by the carrier or its agent and records receipt of cargo, the contract of carriage, shipment routing, and named parties. Depending on the form, it can also function as a document of title. An Air Waybill (AWB) performs similar transport and receipt functions for air freight but is generally not a title document.
+
+Check the following fields:
+
+Shipper, consignee, and notify-party details
+
+B/L number or master and house AWB numbers
+
+Vessel/voyage or flight number
+
+Port of loading and port of discharge; airport of departure and arrival
+
+Container, seal, and package numbers for sea freight
+
+Number and type of packages, gross weight, and cargo description
+
+Freight prepaid or freight collect status
+
+Original B/L, express release, surrendered B/L, sea waybill, or telex-release status
+
+Date of shipment, which can affect letter-of-credit and preference claims
+
+What Customs checks: whether the consignee matches the importer declaration; whether package count, weights, origin data, and cargo description agree with the invoice and packing list; whether the route is commercially credible; and whether the manifest is filed correctly. The carrier’s manifest and transport document must align with the import declaration.
+
+Operationally, never let cargo arrive without knowing how release will occur. A consignee may be unable to collect sea cargo if original B/Ls are still with the bank or supplier. For air shipments, obtain the arrival notice and AWB release instructions before arrival.
+
+Certificate of Origin
+A Certificate of Origin (COO) proves the country where a product was manufactured or substantially transformed. It may be non-preferential—simply confirming origin—or preferential, allowing a lower or zero duty rate under a free-trade agreement. Origin evidence may be a formal certificate, an origin declaration, or importer knowledge, depending on the specific trade agreement and importing country rules.
+
+The COO should identify the exporter, importer, goods, HS code where required, origin country, invoice number, and applicable agreement or preference scheme. It must be issued by an authorized body or completed in the prescribed form when required.
+
+What Customs checks: whether the origin stated on the COO matches the invoice and import declaration; whether the product satisfies the agreement’s origin rule; whether the document is valid, dated correctly, signed or certified where necessary, and presented within the required time. For UK preference claims, proof of origin can include an origin declaration on an invoice, packing list, or delivery note where the rules permit.
+
+Do not assume that shipping from China makes a product Chinese origin. A product shipped from Singapore but manufactured in China may still be Chinese origin. Likewise, simple repacking or relabelling in a third country usually does not change origin.
+
+Licences and Permits
+An import licence, permit, registration, or product certificate is required only for certain controlled products, but failure to obtain it can prevent clearance entirely. Requirements may be based on HS code, product composition, use, safety risk, end user, origin country, or sanctions restrictions.
+
+Common examples include:
+
+Food, agricultural products, seeds, plants, meat, and animal products
+
+Medicines, cosmetics, medical devices, chemicals, and controlled substances
+
+Wireless, radio-frequency, Bluetooth, Wi-Fi, and telecom equipment
+
+Electronics requiring safety, energy-efficiency, or conformity certification
+
+Toys, textiles, steel, batteries, chemicals, and hazardous materials
+
+Defence goods, dual-use goods, drones, encryption products, and controlled technology
+
+Products subject to anti-dumping, quotas, or safeguard measures
+
+What Customs checks: whether the permit is valid for the importer, product, quantity, origin, and shipment date; whether the model or batch matches the goods; whether laboratory reports, labels, test certificates, or regulatory approvals are attached; and whether the licence was issued before shipment where required.
+
+Additional Documents
+Depending on shipment type, retain these supporting documents:
+
+Bill of Entry/customs declaration: Filed by the importer or customs broker; declares HS code, value, origin, duty, tax, and regulatory information. India’s import procedures identify the Bill of Entry together with the B/L or AWB and commercial invoice-cum-packing list as key import documents.
+
+Purchase order and sales contract: Used to verify price, Incoterms, payment terms, and genuine commercial transaction.
+
+Insurance certificate: Needed when insurance is separately arranged, required by the sale contract, or needed for a cargo claim.
+
+Freight invoice: Supports customs valuation where freight must be added to the customs value.
+
+Product catalogue, technical datasheet, and photographs: Support correct HS classification and product description.
+
+Test reports, inspection certificates, MSDS/SDS: Common for chemicals, batteries, safety-regulated products, and hazardous cargo.
+
+Fumigation or ISPM 15 evidence: Relevant for wooden pallets, crates, and dunnage.
+
+Letter of credit/bank documents: Required where payment terms specify documentary collection or an LC.
+
+Power of attorney/authorization to customs broker: Allows the broker to act for the importer.
+
+Final Release Check
+Before authorizing customs filing, reconcile the commercial invoice, packing list, B/L or AWB, COO, licences, and customs declaration line by line. The product description, quantity, package count, weights, value, currency, origin, HS code, Incoterm, and consignee must be consistent.
+
+After clearance, retain the complete file—purchase order, payment proof, documents, customs entry, duty receipt, and correspondence—for the statutory retention period in the importing country. A clean, well-organized file is your best defence in a post-clearance audit, valuation query, origin verification, or duty refund claim.

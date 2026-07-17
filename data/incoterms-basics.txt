@@ -1,0 +1,61 @@
+What Incoterms Mean
+Incoterms® stands for International Commercial Terms. They are globally recognized trade rules issued by the International Chamber of Commerce (ICC) to define delivery responsibilities between a seller and a buyer in a goods transaction. Their purpose is to prevent disputes by clearly allocating tasks, transport costs, customs responsibilities, insurance obligations, and the point at which cargo risk transfers.
+
+Incoterms do not decide the product price, payment method, credit terms, transfer of legal ownership/title, quality claims, delay penalties, or dispute-resolution law. Those matters must be separately written into the sales contract or purchase order.
+
+Use Incoterms in this complete format:
+
+[Incoterm] [named port/place] Incoterms® 2020
+
+For example:
+
+FCA Shenzhen Yantian Terminal, Incoterms® 2020
+DAP Buyer’s Warehouse, Bengaluru, India, Incoterms® 2020
+
+The named place is essential. “FOB China” or “DDP India” is not precise enough: the parties must identify the port, terminal, airport, warehouse, or delivery address. The current ICC edition is Incoterms® 2020, which entered into force on 1 January 2020 and contains 11 rules.
+
+The Three Questions
+For every Incoterm, the logistics team must answer three questions:
+
+Who arranges and pays for transport?
+
+At exactly what point does risk pass from seller to buyer?
+
+Who completes export and import customs formalities?
+
+A major source of confusion is that cost transfer and risk transfer may occur at different points. For example, under CPT, CFR, CIP, and CIF, the seller pays the main freight, but risk may already have transferred to the buyer at origin.
+
+Any-Mode Terms
+Seven Incoterms can be used for road, rail, air, sea, courier, multimodal, containerized, and inland-waterway shipments: EXW, FCA, CPT, CIP, DAP, DPU, and DDP.
+
+EXW — Ex Works means the seller makes goods available at its own factory, warehouse, or other named premises. The buyer takes responsibility from that point: collection, vehicle loading, export clearance, international freight, insurance, import clearance, duty, tax, and final delivery. EXW gives the buyer the maximum obligation and should be used carefully when the buyer cannot legally manage export procedures in the seller’s country.
+
+FCA — Free Carrier means the seller clears the goods for export and delivers them to the buyer’s nominated carrier at the named place. If delivery is at the seller’s premises, the seller loads the buyer’s collecting vehicle; if delivery is elsewhere, the seller normally hands over goods ready for unloading. Risk transfers when the carrier receives the cargo. FCA is generally the preferred term for containerized sea freight because containers are delivered into the carrier or terminal system before vessel loading.
+
+CPT — Carriage Paid To means the seller arranges and pays carriage to the named destination, such as “CPT Toronto Airport.” However, risk transfers to the buyer when the seller hands cargo to the first carrier at origin—not at the destination. The buyer should therefore consider insurance from the point of handover.
+
+CIP — Carriage and Insurance Paid To operates like CPT, except the seller must also arrange cargo insurance. The seller pays freight and insurance to the named destination, while risk still transfers when goods are handed to the first carrier. Under Incoterms® 2020, CIP’s default insurance requirement is broader Institute Cargo Clauses A-level or equivalent cover, unless the parties agree otherwise.
+
+DAP — Delivered at Place means the seller bears transport cost and risk until goods arrive at the named destination, ready for unloading. The buyer unloads the cargo and handles import customs clearance, import duty, and taxes. DAP works well when the seller can manage transport to the buyer’s site but does not want responsibility for the destination country’s import formalities.
+
+DPU — Delivered at Place Unloaded means the seller delivers goods to the named destination and unloads them. Risk remains with the seller until unloading is completed. The buyer handles import clearance and pays import duties and taxes. DPU replaced DAT, or Delivered at Terminal, in Incoterms® 2020; unlike DAT, DPU can be used at any agreed delivery location, not only a terminal.
+
+DDP — Delivered Duty Paid places the greatest responsibility on the seller. The seller arranges delivery to the named destination, completes export and import formalities, and pays applicable duties and taxes. The buyer normally only receives and unloads the shipment. Sellers should use DDP only when they can legally act as importer, manage local tax obligations, and control customs compliance in the destination country.
+
+Sea-Only Terms
+Four Incoterms are designed only for sea and inland-waterway transport: FAS, FOB, CFR, and CIF. They are primarily suitable where goods are delivered directly alongside or on board a vessel, such as bulk, breakbulk, or project cargo.
+
+FAS — Free Alongside Ship means the seller clears cargo for export and places it alongside the buyer’s nominated vessel at the named port of shipment. From that point, the buyer bears risk and pays for loading, ocean freight, insurance, and import activities. FAS is commonly relevant to bulk commodities and oversized cargo rather than container shipments.
+
+FOB — Free On Board means the seller clears goods for export and delivers them on board the vessel at the named port of loading. Risk transfers once the goods are on board. The buyer pays ocean freight, insurance, destination charges, import duty, and inland delivery. FOB is often incorrectly used for container shipments; FCA is usually more appropriate because container cargo is typically handed to the carrier before it is loaded onto a specific vessel.
+
+CFR — Cost and Freight means the seller loads goods on board, bears risk until that loading point, and pays ocean freight to the named destination port. The buyer bears risk during the sea voyage even though the seller pays freight. The buyer must arrange insurance if insurance is required.
+
+CIF — Cost, Insurance and Freight is the same basic structure as CFR, but the seller also procures marine cargo insurance. Risk still transfers at the origin port once goods are on board, not when they arrive at destination. CIF insurance is traditionally more limited than CIP’s default level, so buyers needing broad protection should specify the required insurance terms in the contract.
+
+Practical Selection Rules
+For containerized imports from China, choose FCA rather than FOB where the seller hands cargo to a terminal, freight forwarder, or carrier before loading on the vessel. For air freight, use FCA, CPT, CIP, DAP, DPU, or DDP—not FOB, CIF, CFR, or FAS.
+
+Use EXW when the buyer has strong origin-country logistics capability. Use FCA when the buyer controls international freight but wants the seller to complete export clearance. Use CIP or CIF when the seller should arrange insurance. Use DAP or DPU when the seller should manage delivery up to destination but the buyer should remain importer of record. Use DDP only after confirming tax, customs, licensing, and importer-of-record feasibility.
+
+The operational rule is simple: never agree to an Incoterm merely because it is familiar. Select it based on the actual handover point, freight-control strategy, customs capability, insurance needs, and risk appetite. Clear wording—term, exact location, and “Incoterms® 2020”—turns the term into an effective logistics instruction rather than a source of cost disputes.
