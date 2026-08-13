@@ -6,6 +6,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Pre-download the local embedding model into the image (avoids 80MB download on every cold start)
+RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as D; D()(input=['warmup'])"
+
 # Copy app code, data, and the PREBUILT chroma index (run ingest.py before building)
 COPY backend/ ./backend/
 COPY data/ ./data/

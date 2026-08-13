@@ -1,28 +1,22 @@
-# Corpus — drop trade-compliance documents here
+# Corpus
 
 `ingest.py` reads every `.pdf`, `.txt`, and `.md` file in this folder, chunks it,
-embeds it, and builds the searchable index. **Start with 5 docs; grow to ~15.**
+embeds it with a local model, and builds the searchable vector index the agent queries.
 
-## What to put here (all free / public)
+## Current documents
+- `incoterms-basics.txt` — the Incoterms 2020 rules and who bears cost/risk where
+- `hs-classification.txt` — how HS codes are structured and goods are classified
+- `import-docs-checklist.txt` — documents required to clear an import
+- `customs-holds-playbook.txt` — common reasons shipments are held and how to resolve them
 
-| Doc | What it covers | Where to get it |
-|---|---|---|
-| **Incoterms 2020 summary** | Shipping responsibility terms (FOB, CIF, DDP…) | ICC site / any public Incoterms 2020 explainer — paste into `incoterms-2020.txt` |
-| **HS code section/chapter notes** | How goods are classified (e.g. Ch. 61–62 = apparel) | WCO HS nomenclature notes, or India CBIC Customs Tariff — `hs-code-notes.txt` |
-| **India–UAE CEPA** | India–UAE trade agreement, tariff concessions, rules of origin | commerce.gov.in / public CEPA text PDF → `india-uae-cepa.pdf` |
-| **India–EU FTA status** | India–EU trade negotiation / GSP terms | public EU/India trade brief → `india-eu-fta.txt` |
-| **Import documentation checklist** | Bill of Entry, Certificate of Origin, packing list, etc. | any customs broker checklist / DGFT guide → `import-docs-checklist.txt` |
-| **Export documentation checklist** | Shipping bill, LUT, e-BRC, etc. | DGFT / customs guide → `export-docs-checklist.txt` |
+## Adding your own
+Drop any `.txt`, `.md`, or `.pdf` trade-compliance document here (Incoterms, HS-code
+notes, FTA/rules-of-origin texts, customs checklists), then re-run:
 
-## Fastest start (your own knowledge = honest content)
-You have **14 years of supply-chain + trade-compliance experience**. The quickest, fully-legit
-way to seed this corpus is to **write 4–5 short `.txt` notes yourself** from your domain knowledge:
-- `incoterms-2020.txt` — the 11 Incoterms and who bears cost/risk where
-- `hs-classification-basics.txt` — how HS chapters/headings/subheadings work
-- `import-docs-checklist.txt` — documents required to import into UAE / EU
-- `rules-of-origin.txt` — how FTA/CEPA origin rules and preferential duty work
+```bash
+python backend/ingest.py
+```
 
-This makes the demo *yours* and means you can answer any interview question about the content.
-Add official PDFs on top to make it richer.
-
-> Tip: 800–2,000 words per doc is plenty for a great demo. Quality + relevance beats volume.
+The agent answers only from what is in this folder and cites the source document, so the
+quality of its answers tracks the quality of the corpus. A few focused, accurate documents
+work better than a large, noisy pile.
