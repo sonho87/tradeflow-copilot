@@ -1,10 +1,11 @@
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
 # Install deps first (better layer caching)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# constraints.txt locks every version, so a rebuild can't pull in a breaking release
+COPY requirements.txt constraints.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 
 # Pre-download the local embedding model into the image (avoids 80MB download on every cold start)
 RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as D; D()(input=['warmup'])"
