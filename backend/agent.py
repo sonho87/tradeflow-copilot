@@ -17,6 +17,7 @@ Run standalone:
     python backend/agent.py "What documents do I need to import garments into the UAE?"
 """
 import os
+import re
 import sys
 from typing import List, TypedDict
 
@@ -55,7 +56,10 @@ class State(TypedDict):
     documents: List[Document]
     grade: str             # "yes" if the documents can answer the question
     rewrites: int          # how many times we've reformulated
-    answer: str
+    answer: str            # plain text, for the command line and older clients
+    summary: str
+    points: List[dict]     # {"head", "text", "source", "quote"}
+    sources: List[dict]    # {"n", "name", "text"}
 
 
 def retrieve(state: State) -> dict:
@@ -102,25 +106,89 @@ def rewrite_query(state: State) -> dict:
     return {"search_query": new_q, "rewrites": state["rewrites"] + 1}
 
 
+GUIDE_NAMES = {
+    "incoterms-basics.txt": "Incoterms basics",
+    "customs-holds-playbook.txt": "Customs holds playbook",
+    "import-docs-checklist.txt": "Import documents checklist",
+    "hs-classification.txt": "HS classification",
+}
+NOT_FOUND = "I couldn't find this in the guides. Try rephrasing the question."
+
+ANSWER_PROMPT = """You are TradeFlow Copilot, an assistant for cross-border trade and customs compliance.
+Answer the QUESTION using ONLY the numbered PASSAGES. Be concise and practical. Use short, plain sentences.
+Never use Markdown or em dashes.
+
+Reply in exactly this format, one item per line:
+SUMMARY: the direct answer in one or two sentences
+POINT: short heading | one or two sentences | passage number | exact words from that passage
+
+Give 2 to 6 POINT lines. Keep steps in the order they are done. Each point uses one passage. The exact words must be
+copied character for character from that passage, as one continuous piece of 8 to 40 words that supports the point.
+In SUMMARY call the passages "the guides".
+If the passages do not answer the question, say so honestly in SUMMARY and give no POINT lines."""
+
+
+def _passage(doc: Document) -> str:
+    """Passage text without the web links left in some guides."""
+    return re.sub(r"\s*\[[^\]]+\]\(https?://[^)]*\)", "", doc.page_content).strip()
+
+
+def _find_quote(quote: str, passage: str) -> str:
+    """The quote as it is written in the passage, or "" if it is not really there."""
+    words = quote.strip().strip('"\u201c\u201d').split()
+    if len(words) < 3:
+        return ""
+    match = re.search(r"\s+".join(map(re.escape, words)), passage, re.IGNORECASE)
+    return match.group(0) if match else ""
+
+
+def parse_reply(reply: str, documents: List[Document]) -> dict:
+    """Turn the model's reply into a summary, points and the passages they cite."""
+    passages = [_passage(d) for d in documents]
+    summary, points = "", []
+    for line in reply.splitlines():
+        line = line.strip()
+        if line.upper().startswith("SUMMARY:"):
+            summary = line[8:].strip()
+        elif line.upper().startswith("POINT:"):
+            parts = [part.strip() for part in line[6:].split("|", 3)]
+            if len(parts) < 2:
+                continue
+            number = re.search(r"\d+", parts[2]) if len(parts) > 2 else None
+            index = int(number.group()) - 1 if number else -1
+            known = 0 <= index < len(passages)
+            points.append({
+                "head": parts[0], "text": parts[1], "index": index if known else None,
+                "quote": _find_quote(parts[3], passages[index]) if known and len(parts) > 3 else "",
+            })
+    if summary or points:
+        used = list(dict.fromkeys(p["index"] for p in points if p["index"] is not None))
+    else:
+        summary, used = reply.strip(), list(range(len(passages)))  # unexpected format: show it as it is
+    numbers = {index: n for n, index in enumerate(used, 1)}
+    for point in points:
+        point["source"] = numbers.get(point.pop("index"))
+    files = [d.metadata.get("source", "?") for d in documents]
+    sources = [{"n": numbers[i], "name": GUIDE_NAMES.get(files[i], files[i]), "text": passages[i]} for i in used]
+
+    lines = [summary] + [
+        f"{i}. {p['head']}: {p['text']}" + (f" [{p['source']}]" if p["source"] else "") for i, p in enumerate(points, 1)
+    ]
+    if sources:
+        lines.append("Sources: " + ", ".join(dict.fromkeys(files[i] for i in used)))
+    return {"summary": summary, "points": points, "sources": sources, "answer": "\n\n".join(filter(None, lines))}
+
+
 def generate(state: State) -> dict:
     if not state["documents"]:
-        return {"answer": "I couldn't find relevant information in the trade-document "
-                          "corpus to answer that. Try rephrasing, or add more source docs."}
-    context = "\n\n".join(
-        f"[{d.metadata.get('source', '?')}] {d.page_content}" for d in state["documents"]
-    )
+        return {"answer": NOT_FOUND, "summary": NOT_FOUND, "points": [], "sources": []}
+    context = "\n\n".join(f"PASSAGE {i}:\n{_passage(d)}" for i, d in enumerate(state["documents"], 1))
     prompt = ChatPromptTemplate.from_messages([
-        ("system",
-         "You are TradeFlow Copilot, an assistant for cross-border trade and "
-         "customs compliance. Answer the QUESTION using ONLY the CONTEXT. "
-         "Be concise and practical. Write in plain text only — never use Markdown: no asterisks, no bold markers, no # headings. Use simple numbered lists like 1. 2. 3. and blank lines between sections. ALWAYS cite the source document name(s) in "
-         "square brackets after each claim, e.g. [Incoterms-2020.pdf]. If the "
-         "context doesn't cover it, say so honestly."),
-        ("human", "QUESTION:\n{q}\n\nCONTEXT:\n{c}"),
+        ("system", ANSWER_PROMPT),
+        ("human", "QUESTION:\n{q}\n\nPASSAGES:\n{c}"),
     ])
-    answer = _text((prompt | LLM).invoke({"q": state["question"], "c": context}))
-    sources = sorted({d.metadata.get("source", "?") for d in state["documents"]})
-    return {"answer": answer + "\n\nSources: " + ", ".join(sources)}
+    reply = _text((prompt | LLM).invoke({"q": state["question"], "c": context}))
+    return parse_reply(reply, state["documents"])
 
 
 def build_graph():
@@ -142,7 +210,7 @@ def build_graph():
 GRAPH = build_graph()
 
 
-def ask(question: str) -> str:
+def answer_question(question: str) -> dict:
     result = GRAPH.invoke({
         "question": question,
         "search_query": question,
@@ -150,8 +218,18 @@ def ask(question: str) -> str:
         "grade": "no",
         "rewrites": 0,
         "answer": "",
+        "summary": "",
+        "points": [],
+        "sources": [],
     })
-    return result["answer"]
+    return {
+        **{key: result[key] for key in ("answer", "summary", "points", "sources", "rewrites")},
+        "enough_evidence": result["grade"] == "yes",
+    }
+
+
+def ask(question: str) -> str:
+    return answer_question(question)["answer"]
 
 
 if __name__ == "__main__":

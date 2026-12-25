@@ -9,3 +9,4 @@ langchain-google-genai
 chromadb
 pypdf
 python-dotenv
+httpx

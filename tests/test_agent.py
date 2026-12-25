@@ -25,6 +25,11 @@ class FakeStore:
 
 
 DOCS = [Document(page_content="FOB notes", metadata={"source": "incoterms.txt"})]
+GUIDE = [
+    Document(page_content="Unrelated passage.", metadata={"source": "hs-classification.txt"}),
+    Document(page_content="Risk transfers once the goods\nare on board. [icc](https://example.com/a) The buyer pays freight.",
+             metadata={"source": "incoterms-basics.txt"}),
+]
 
 
 class SelfCorrectingLoop(unittest.TestCase):
@@ -64,6 +69,29 @@ class SelfCorrectingLoop(unittest.TestCase):
         answer, calls = self.run_agent([], docs=[])
         self.assertEqual(calls, ["rewrite"] * agent.MAX_REWRITES)
         self.assertIn("couldn't find", answer)
+
+
+class Reply(unittest.TestCase):
+    def test_points_link_to_the_real_passage(self):
+        got = agent.parse_reply(
+            "SUMMARY: Risk passes on board.\nPOINT: Risk | It passes at origin. | 2 | risk transfers once the goods are on board", GUIDE)
+        self.assertEqual(got["summary"], "Risk passes on board.")
+        self.assertEqual(got["points"], [{"head": "Risk", "text": "It passes at origin.", "source": 1,
+                                          "quote": "Risk transfers once the goods\nare on board"}])
+        self.assertEqual([(s["n"], s["name"]) for s in got["sources"]], [(1, "Incoterms basics")])
+        self.assertNotIn("example.com", got["sources"][0]["text"])
+
+    def test_made_up_quotes_and_passages_are_dropped(self):
+        got = agent.parse_reply(
+            "SUMMARY: S\nPOINT: A | a | 2 | the seller always pays for everything\nPOINT: B | b | 9 | whatever it says here", GUIDE)
+        self.assertEqual([(p["source"], p["quote"]) for p in got["points"]], [(1, ""), (None, "")])
+
+    def test_unexpected_format_is_still_shown(self):
+        got = agent.parse_reply("Just some text.", GUIDE)
+        self.assertEqual((got["summary"], got["points"], len(got["sources"])), ("Just some text.", [], 2))
+
+    def test_no_answer_shows_no_sources(self):
+        self.assertEqual(agent.parse_reply("SUMMARY: The guides do not cover this.", GUIDE)["sources"], [])
 
 
 if __name__ == "__main__":

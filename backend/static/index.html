@@ -1,88 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeFlow Copilot</title>
-  <style>
-    :root { --navy:#1F3864; --blue:#2E75B6; --bg:#f6f8fb; --card:#fff; --muted:#555; }
-    * { box-sizing: border-box; }
-    body { font-family: Arial, system-ui, sans-serif; margin:0; background:var(--bg); color:#1a1a1a; }
-    header { background:var(--navy); color:#fff; padding:18px 24px; }
-    header h1 { margin:0; font-size:20px; }
-    header p { margin:4px 0 0; font-size:13px; opacity:.85; }
-    main { max-width:760px; margin:0 auto; padding:24px 16px 120px; }
-    .msg { background:var(--card); border:1px solid #e3e8ef; border-radius:12px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; line-height:1.5; }
-    .msg.user { background:#eaf1fb; border-color:#cfe0f7; }
-    .msg .who { font-size:11px; font-weight:bold; color:var(--blue); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
-    form { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e3e8ef; padding:14px 16px; }
-    .row { max-width:760px; margin:0 auto; display:flex; gap:8px; }
-    input { flex:1; padding:12px 14px; border:1px solid #cfd6e0; border-radius:10px; font-size:15px; }
-    button { padding:12px 20px; background:var(--blue); color:#fff; border:0; border-radius:10px; font-size:15px; cursor:pointer; }
-    button:disabled { opacity:.5; cursor:default; }
-    .hint { color:var(--muted); font-size:13px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ask a trade or customs question and see the exact passage each answer comes from.">
+<title>TradeFlow Copilot</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header>
-    <h1>TradeFlow Copilot</h1>
-    <p>Agentic RAG assistant for cross-border trade &amp; customs compliance — answers with cited sources.</p>
-  </header>
-  <main id="chat">
-    <div class="msg">
-      <div class="who">Copilot</div>
-      Ask me about HS codes, import duties, Incoterms, required documents, or FTA/CEPA rules.
-      <br /><span class="hint">e.g. "What documents do I need to import garments into the UAE?"</span>
-    </div>
-  </main>
-  <form id="form">
-    <div class="row">
-      <input id="q" autocomplete="off" placeholder="Ask a trade-compliance question..." />
-      <button id="send" type="submit">Ask</button>
-    </div>
-  </form>
-  <script>
-    const chat = document.getElementById('chat');
-    const form = document.getElementById('form');
-    const input = document.getElementById('q');
-    const btn = document.getElementById('send');
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 9h17l-5-5M27 21H10l5 5" fill="none" stroke="#f7c948" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeFlow Copilot</span>
+    <span id="notice">General guidance. Confirm with your customs broker.</span>
+    <button type="button" id="new" hidden>New question</button>
+  </div>
+</header>
 
-    function add(text, who, cls) {
-      const d = document.createElement('div');
-      d.className = 'msg ' + (cls || '');
-      d.innerHTML = '<div class="who"></div>';
-      d.querySelector('.who').textContent = who;
-      d.appendChild(document.createTextNode(text));
-      chat.appendChild(d);
-      window.scrollTo(0, document.body.scrollHeight);
-      return d;
-    }
+<main id="start" class="wrap">
+  <section>
+    <h1>Ask a trade question.<br>See where the answer comes from.</h1>
+    <form id="ask" class="ask">
+      <fieldset class="modes">
+        <legend class="hide">What do you need?</legend>
+        <label><input type="radio" name="mode" value="ask" checked><span>Ask a question</span></label>
+        <label><input type="radio" name="mode" value="code"><span>Find a UK import code</span></label>
+      </fieldset>
+      <label for="q" id="q-label">Your question</label>
+      <textarea id="q" rows="2" maxlength="1000" required placeholder="For example: my shipment is on customs hold, what do I do first?"></textarea>
+      <div class="foot">
+        <span class="small">Please leave out customer names and prices.</span>
+        <button type="submit" class="go" id="go">Ask</button>
+      </div>
+    </form>
+  </section>
+  <section>
+    <div class="guides-head">
+      <h2 id="from"></h2>
+      <span class="small" id="pick"></span>
+    </div>
+    <div id="guides"></div>
+  </section>
+</main>
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const q = input.value.trim();
-      if (!q) return;
-      add(q, 'You', 'user');
-      input.value = '';
-      btn.disabled = true;
-      const thinking = add('Thinking…', 'Copilot');
-      try {
-        const r = await fetch('/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q }),
-        });
-        const data = await r.json();
-        thinking.remove();
-        add(data.answer || 'No answer.', 'Copilot');
-      } catch (err) {
-        thinking.remove();
-        add('Error: ' + err.message, 'Copilot');
-      } finally {
-        btn.disabled = false;
-        input.focus();
-      }
-    });
-  </script>
+<main id="result" class="wrap" hidden>
+  <article>
+    <h1 id="asked" tabindex="-1"></h1>
+    <p id="summary" role="status"></p>
+    <button type="button" id="retry" class="go" hidden>Try again</button>
+    <ol id="points"></ol>
+    <p class="small" id="legal">General guidance, not legal advice. Confirm with your customs broker before you act.</p>
+    <form id="again">
+      <div>
+        <label for="next">Ask another question</label>
+        <input id="next" type="text" maxlength="1000" required autocomplete="off" placeholder="Which term suits container cargo?">
+      </div>
+      <button type="submit" class="go">Ask</button>
+    </form>
+  </article>
+  <section id="sources" aria-labelledby="src">
+    <h2 id="src">Where this comes from</h2>
+    <p id="evidence" class="small"></p>
+    <div id="cards"></div>
+  </section>
+</main>
+<main id="finder" class="wrap" hidden>
+  <article>
+    <div>
+      <p class="small">UK import code for</p>
+      <h1 id="product" tabindex="-1"></h1>
+      <ul id="known"></ul>
+    </div>
+    <p id="f-status" role="status"></p>
+    <button type="button" id="f-retry" class="go" hidden>Try again</button>
+    <form id="question" hidden>
+      <h2 id="f-question" tabindex="-1"></h2>
+      <div id="options"></div>
+      <div class="own">
+        <div><label for="own">Or type your answer</label><input id="own" type="text" maxlength="300" required autocomplete="off"></div>
+        <button type="submit" class="plain">Continue</button>
+      </div>
+    </form>
+    <div id="codes"></div>
+  </article>
+</main>
+<script type="module" src="/static/app.js"></script>
 </body>
 </html>

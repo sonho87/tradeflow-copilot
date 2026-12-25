@@ -5,16 +5,21 @@ Run locally:
     uvicorn backend.main:app --reload --port 8080
     open http://localhost:8080
 """
+import logging
 import os
+from typing import List, Literal
+
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 try:
-    from .agent import ask
+    from .agent import answer_question
+    from .hs import MAX_QUESTIONS, TariffError, find_code
 except ImportError:
-    from agent import ask
+    from agent import answer_question
+    from hs import MAX_QUESTIONS, TariffError, find_code
 
 app = FastAPI(title="TradeFlow Copilot")
 
@@ -22,7 +27,18 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=1000)
+
+
+class Answer(BaseModel):
+    question: str = Field(max_length=300)
+    answer: str = Field(min_length=1, max_length=300)
+
+
+class CodeRequest(BaseModel):
+    product: str = Field(min_length=1, max_length=1000)
+    country: Literal["UK"] = "UK"
+    answers: List[Answer] = Field(default=[], max_length=MAX_QUESTIONS)
 
 
 @app.get("/")
@@ -38,9 +54,24 @@ def health():
 @app.post("/chat")
 def chat(req: ChatRequest):
     try:
-        return {"answer": ask(req.question)}
-    except Exception as e:
-        return {"answer": f"⚠️ Engine error ({type(e).__name__}): {str(e)[:300]}\n\nIf this mentions quota/429/ResourceExhausted — the free AI tier allows only a few calls per minute. Wait 60 seconds and ask again."}
+        return answer_question(req.question)
+    except Exception:
+        logging.exception("Question failed")  # details go to the server log, not to visitors
+        return JSONResponse(
+            {"answer": "The AI service did not reply. Please wait a minute and ask again."}, status_code=503)
+
+
+@app.post("/hs-code")
+def hs_code(req: CodeRequest):
+    try:
+        return find_code(req.product, [a.model_dump() for a in req.answers])
+    except TariffError:
+        logging.exception("Official tariff failed")
+        message = "The official UK tariff did not reply. Please try again in a minute."
+    except Exception:
+        logging.exception("Code search failed")
+        message = "The AI service did not reply. Please wait a minute and try again."
+    return JSONResponse({"answer": message}, status_code=503)
 
 
 # Serve any other static assets (css/js) if you add them later

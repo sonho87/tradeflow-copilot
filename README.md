@@ -14,8 +14,8 @@ HS-code notes, a customs-hold playbook, import-documentation checklists) and ans
 ## What makes it "agentic" (not just a RAG pipeline)
 A **self-correcting LangGraph agent**: it retrieves evidence, **grades whether that
 evidence is actually sufficient**, and if it's weak it **reformulates its own search
-query and retrieves again** (up to 2 times) before answering. Every answer cites the
-source document(s).
+query and retrieves again** (up to 2 times) before answering. Every point links to
+the passage it came from, and a quote is only highlighted if it really appears in that passage.
 
 ```
 retrieve → grade_documents → [sufficient?] → generate (with citations)
@@ -23,6 +23,20 @@ retrieve → grade_documents → [sufficient?] → generate (with citations)
                   |             [insufficient]
                   +──────── rewrite_query (loop, max 2)
 ```
+
+## UK import code finder
+Describe a product and get its UK commodity code, for example "plain cotton T-shirt, round neck".
+
+```
+propose_headings → fetch_codes (official UK tariff) → choose → code, or one question
+        ^                                                |
+        +──────────── [no heading fits, one more try] ───+
+```
+
+The model never writes a code. It suggests which headings to open, the app downloads the real codes from the
+[UK Trade Tariff](https://www.trade-tariff.service.gov.uk), and the model picks a line from that list. If a missing
+detail would change the code it asks one question at a time. If it cannot decide, it shows the closest codes.
+Results are suggestions, so confirm them with a customs broker. Codes are for Great Britain imports only.
 
 ## Stack
 - **Agent / orchestration:** LangGraph + LangChain
@@ -34,8 +48,8 @@ retrieve → grade_documents → [sufficient?] → generate (with citations)
 
 ## Run locally
 ```bash
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python3.14 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -c constraints.txt
 cp .env.example .env          # add DEEPSEEK_API_KEY + GOOGLE_API_KEY
 # add or edit docs in data/  (see data/README.md)
 python backend/ingest.py      # build the local vector index (no API key needed)
@@ -58,3 +72,5 @@ containerised cloud deployment).
 
 ---
 Author: **Rakesh Kumar L** · [GitHub](https://github.com/sonho87) · Applied AI / Supply-Chain Technology
+
+Font: Schibsted Grotesk, SIL Open Font License (`backend/static/fonts/LICENSE.txt`).
