@@ -8,6 +8,7 @@ Supports .pdf, .txt, and .md files. Writes the index to ./chroma_db/
 """
 import os
 import glob
+import threading
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -19,6 +20,9 @@ load_dotenv()
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "..", "chroma_db")
 COLLECTION = "trade_docs"
+
+_store = None
+_store_lock = threading.Lock()
 
 
 def _load_documents():
@@ -67,12 +71,19 @@ def get_embeddings():
 
 
 def get_vectorstore():
-    """Load the persisted Chroma store (used by ingest AND the agent)."""
-    return Chroma(
-        collection_name=COLLECTION,
-        embedding_function=get_embeddings(),
-        persist_directory=CHROMA_DIR,
-    )
+    """Load the persisted Chroma store (used by ingest AND the agent).
+
+    Opened once and shared: Chroma fails if several requests open it at once.
+    """
+    global _store
+    with _store_lock:
+        if _store is None:
+            _store = Chroma(
+                collection_name=COLLECTION,
+                embedding_function=get_embeddings(),
+                persist_directory=CHROMA_DIR,
+            )
+        return _store
 
 
 def build():
