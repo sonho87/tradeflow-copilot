@@ -53,6 +53,7 @@ class State(TypedDict):
     question: str          # original user question
     search_query: str      # current (possibly rewritten) search query
     documents: List[Document]
+    grade: str             # "yes" if the documents can answer the question
     rewrites: int          # how many times we've reformulated
     answer: str
 
@@ -66,7 +67,7 @@ def retrieve(state: State) -> dict:
 def grade_documents(state: State) -> dict:
     """Ask the LLM whether the retrieved docs are good enough to answer."""
     if not state["documents"]:
-        return {}  # nothing retrieved; routing will send us to rewrite
+        return {"grade": "no"}  # nothing retrieved; routing will send us to rewrite
     context = "\n\n".join(d.page_content[:500] for d in state["documents"])
     prompt = ChatPromptTemplate.from_messages([
         ("system",
@@ -77,14 +78,12 @@ def grade_documents(state: State) -> dict:
     verdict = _text((prompt | LLM).invoke(
         {"q": state["question"], "c": context}
     )).strip().lower()
-    # store nothing extra; routing function reads documents + this verdict
-    state["_grade"] = "yes" if verdict.startswith("y") else "no"  # type: ignore
-    return {}
+    # Must be returned: LangGraph discards changes made directly to `state`.
+    return {"grade": "yes" if verdict.startswith("y") else "no"}
 
 
 def route_after_grade(state: State) -> str:
-    grade = state.get("_grade", "no")  # type: ignore
-    if grade == "yes":
+    if state["grade"] == "yes":
         return "generate"
     if state["rewrites"] >= MAX_REWRITES:
         # Give up reformulating; answer with what we have (or say we couldn't find it)
@@ -148,6 +147,7 @@ def ask(question: str) -> str:
         "question": question,
         "search_query": question,
         "documents": [],
+        "grade": "no",
         "rewrites": 0,
         "answer": "",
     })
