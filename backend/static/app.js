@@ -15,7 +15,7 @@ const MODES = {
   ask: { label: "Your question", hint: "For example: my shipment is on customs hold, what do I do first?", go: "Ask",
     from: "Answers come only from these four guides", pick: "Pick a question to try one", items: GUIDES },
   code: { label: "Describe the product", hint: "For example: men's shirt, 100% cotton, woven", go: "Find code",
-    from: "Codes come only from the official UK tariff", pick: "Pick a product to try one", items: PRODUCTS },
+    from: "Codes come only from each country's official list", pick: "Pick a product to try one", items: PRODUCTS },
 };
 let latest = 0;
 let question = "";
@@ -28,6 +28,11 @@ function el(tag, props = {}, ...children) {
 
 const mode = () => document.querySelector("[name=mode]:checked").value;
 // "HS code for a cotton T-shirt" typed as a question goes to the code finder.
+const COUNTRIES = {
+  UK: { name: "UK", list: "the official UK tariff", local: "The last four are for the UK." },
+  India: { name: "India", list: "India's official ITC(HS) list", local: "The last two are for India." },
+};
+const namedCountry = (text) => (/\bindian?\b|\bitc\b/i.test(text) ? "India" : /\b(uk|britain|united kingdom|england)\b/i.test(text) ? "UK" : null);
 const wantsCode = (text) => /\b(hsn?|hts|commodity|tariff|customs)\s*cod\w*\s+(for|of)\b/i.test(text);
 const start = (text) => (mode() === "code" || wantsCode(text) ? find(text) : ask(text));
 
@@ -43,6 +48,7 @@ function show(view) {
 function drawStart() {
   const m = MODES[mode()];
   $("q-label").textContent = m.label;
+  $("country-row").hidden = mode() !== "code";
   $("q").placeholder = m.hint;
   $("go").textContent = m.go;
   $("from").textContent = m.from;
@@ -149,7 +155,8 @@ function card({ n, name, text }) {
     quote: (q) => { quote = q; draw(); } };
 }
 
-/* UK code finder */
+/* Product code finder */
+let country = "UK";
 let product = "";
 let answers = [];
 
@@ -157,20 +164,23 @@ function find(text) {
   if (!text.trim()) return;
   product = text.trim();
   answers = [];
+  // A country named in the text wins over the menu, except in phrases like "made in India".
+  country = (!/\b(from|made in|origin)\b/i.test(text) && namedCountry(text)) || $("country").value;
   search();
 }
 
 async function search() {
   const mine = ++latest;
+  $("f-kind").textContent = `${COUNTRIES[country].name} customs code for`;
   $("product").textContent = product;
   $("known").replaceChildren(...answers.map((a) => el("li", {}, `${a.question} `, el("b", { textContent: a.answer }))));
   $("codes").replaceChildren();
-  $("question").hidden = $("f-retry").hidden = true;
-  $("f-status").textContent = "Checking the official UK tariff...";
+  $("question").hidden = $("f-retry").hidden = $("other").hidden = true;
+  $("f-status").textContent = `Checking ${COUNTRIES[country].list}...`;
   show("finder");
   $("product").focus({ preventScroll: true });
   try {
-    const data = await post("/hs-code", { product, country: "UK", answers });
+    const data = await post("/hs-code", { product, country, answers });
     if (mine === latest) drawFound(data);
   } catch (error) {
     if (mine !== latest) return;
@@ -183,6 +193,7 @@ function drawFound(data) {
   $("f-status").textContent = {
     match: "", question: "One detail changes the code.",
     closest: "I could not settle on one code. These are the closest. Ask your customs broker which one applies.",
+    same_wording: "The official list describes these codes in the same words, so I can't tell them apart. Ask your customs broker which one applies.",
     none: "I could not find a code for this. Try naming the product, what it is made of and what it is used for.",
   }[data.status];
   if (data.status === "question") {
@@ -198,11 +209,16 @@ function drawFound(data) {
     $("question").hidden = false;
     $("f-question").focus({ preventScroll: true });
   }
-  $("codes").replaceChildren(...(data.status === "match" ? [data] : data.codes || []).map(codeCard));
+  $("codes").replaceChildren(...(data.status === "match" ? [data] : data.codes || []).map((found) => codeCard(found, data)));
+  const next = country === "UK" ? "India" : "UK";
+  $("other").textContent = `Find the ${next} code for this product`;
+  $("other").onclick = () => { country = next; $("country").value = next; answers = []; search(); };
+  $("other").hidden = data.status === "question";
 }
 
-function codeCard(found) {
-  const { code } = found, spaced = [code.slice(0, 4), code.slice(4, 6), code.slice(6, 8), code.slice(8)];
+function codeCard(found, data) {
+  const { code } = found, spaced = [code.slice(0, 4), code.slice(4, 6), code.slice(6, 8), code.slice(8)].filter(Boolean);
+  const india = data.country === "India";
   const copy = el("button", { type: "button", className: "plain", textContent: "Copy code" });
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(code); copy.textContent = "Copied"; }
@@ -218,12 +234,14 @@ function codeCard(found) {
   return el("section", { className: "code", ariaLabel: `Code ${code}` },
     el("div", { className: "top" },
       el("div", { className: "number" }, el("mark", { textContent: spaced.slice(0, 2).join(" ") }), ` ${spaced.slice(2).join(" ")}`), copy),
-    el("p", { className: "small", textContent: "The highlighted six digits are the international HS code. The last four are for the UK." }),
+    el("p", { className: "small", textContent: `The highlighted six digits are the international HS code. ${COUNTRIES[data.country].local}` }),
     ...(found.why ? [block("Why this code", el("p", { textContent: found.why }))] : []),
     ...(found.assumed ? [Object.assign(block("Check this is true", el("p", { textContent: found.assumed })), { className: "check" })] : []),
     block("Official wording", path),
     ...(found.duty ? [block("Standard UK duty", el("p", { textContent: `${found.duty}. It may be lower under a trade agreement.` }))] : []),
-    el("a", { href: found.url, target: "_blank", rel: "noopener", textContent: "See this code on GOV.UK" }),
+    ...(india ? [el("p", { className: "small", textContent: `From the DGFT list saved on ${new Date(`${data.list_date}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Duty is not shown here. Check it on ICEGATE or with your broker.` })] : []),
+    el("a", { href: india ? "https://www.dgft.gov.in/CP/?opt=itchs-import-export" : found.url, target: "_blank", rel: "noopener",
+      textContent: india ? "Search this code on the DGFT website" : "See this code on GOV.UK" }),
     el("p", { className: "small", textContent: "This is a suggestion. Confirm the code with your customs broker before you declare it." }));
 }
 

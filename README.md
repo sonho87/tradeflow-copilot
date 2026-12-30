@@ -24,19 +24,28 @@ retrieve → grade_documents → [sufficient?] → generate (with citations)
                   +──────── rewrite_query (loop, max 2)
 ```
 
-## UK import code finder
-Describe a product and get its UK commodity code, for example "plain cotton T-shirt, round neck".
+## Product code finder (UK and India)
+Describe a product and get its customs code for the UK (10 digits) or India (ITC(HS), 8 digits), for example "plain cotton T-shirt, round neck".
 
 ```
-propose_headings → fetch_codes (official UK tariff) → choose → code, or one question
+propose_headings → fetch_codes (official list) → choose → code, or one question
         ^                                                |
         +──────────── [no heading fits, one more try] ───+
 ```
 
-The model never writes a code. It suggests which headings to open, the app downloads the real codes from the
-[UK Trade Tariff](https://www.trade-tariff.service.gov.uk), and the model picks a line from that list. If a missing
+The model never writes a code. It suggests which headings to open, the app reads the real codes from the
+official list, and the model picks a line from that list. If a missing
 detail would change the code it asks one question at a time. If it cannot decide, it shows the closest codes.
-Results are suggestions, so confirm them with a customs broker. Codes are for Great Britain imports only.
+Results are suggestions, so confirm them with a customs broker. UK codes are for Great Britain imports only.
+
+- **UK:** live from the [UK Trade Tariff](https://www.trade-tariff.service.gov.uk).
+- **India:** a dated copy of the [DGFT](https://www.dgft.gov.in) list in `backend/tariffs/india.json`. Refresh it with
+  `python backend/update_india.py`. Codes that DGFT notices withdrew are removed, and codes the list describes in the
+  same words are shown together instead of guessing. Indian duty rates are not included.
+
+## Daily limit
+Each visitor gets 40 questions a day and the whole site 300, so a public page can't run up the AI bill. Change them with
+`VISITOR_DAILY_LIMIT` and `DAILY_LIMIT`. Counts are kept in memory, so run a single instance (`--max-instances 1`).
 
 ## Stack
 - **Agent / orchestration:** LangGraph + LangChain
@@ -61,7 +70,7 @@ uvicorn backend.main:app --reload --port 8080
 ```bash
 python backend/ingest.py      # bake a fresh index into the image
 gcloud run deploy tradeflow --source . --region asia-south1 \
-  --allow-unauthenticated --memory 1Gi \
+  --allow-unauthenticated --memory 1Gi --max-instances 1 \
   --set-env-vars "DEEPSEEK_API_KEY=...,GOOGLE_API_KEY=..."
 ```
 

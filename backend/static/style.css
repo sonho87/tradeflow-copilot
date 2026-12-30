@@ -35,6 +35,10 @@ button { cursor: pointer; }
 .modes span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #8fa3ba; border-radius: 10px; }
 .modes input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
 .modes input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+.country { order: 1; display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.country ~ .foot { order: 2; }
+select { font: inherit; color: inherit; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #6c7d92; border-radius: 10px; background: #fff; }
+#other { justify-self: start; }
 .plain { min-height: 3.25rem; padding: 0 1.5rem; border: 2px solid var(--ink); border-radius: 10px; background: #fff; font-weight: 700; }
 .plain:hover { background: #eef2f6; }
 

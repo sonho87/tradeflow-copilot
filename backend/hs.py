@@ -1,14 +1,15 @@
 """
-hs.py: finds the UK commodity code for a product, using the official UK tariff.
+hs.py: finds the customs code for a product in a country's official list (UK or India).
 
     propose_headings --> fetch_codes --> choose --> END
            ^                               |
            +------- [no heading fits] -----+   (one more try)
 
 The LLM never writes a code. It suggests which 4-digit headings to open, the real
-codes are downloaded from the UK Trade Tariff, and the LLM picks a line number
-from that list, or asks one question when a missing detail would change the code.
+codes come from the official list, and the LLM picks a line number from that list, or asks one question when a missing detail would change the code.
 """
+import json
+import os
 import re
 import threading
 import time
@@ -62,7 +63,7 @@ def _wording(item: dict) -> str:
     return " ".join(re.sub(r"<[^>]+>", " ", text).split())
 
 
-def read_heading(heading: str) -> List[dict]:
+def read_uk(heading: str) -> List[dict]:
     """Every code under a 4-digit heading that can be used on a declaration, with its full official wording."""
     data = _get(f"headings/{heading}")
     if not data:
@@ -97,7 +98,46 @@ def standard_duty(code: str) -> str:
     return ""
 
 
+with open(os.path.join(os.path.dirname(__file__), "tariffs", "india.json"), encoding="utf-8") as _file:
+    INDIA = json.load(_file)  # made by update_india.py
+
+
+def _levels(text: str) -> List[str]:
+    """DGFT writes "Parboiled: ---- Basmati rice" for a line inside a group. Split it into its levels."""
+    parts = [part.strip(" :-\"\u201c\u201d") for part in re.split(r":?\s*-\s?-+\s*", text)]
+    return [part for part in parts if part]
+
+
+def read_india(heading: str) -> List[dict]:
+    """Every 8-digit ITC(HS) code under a 4-digit heading, with its wording from the saved DGFT list."""
+    listed = INDIA["codes"]
+    codes = []
+    for code, text in listed.items():
+        if len(code) == 8 and code.startswith(heading):
+            path = [listed[code[:4]]] if code[:4] in listed else []
+            path += _levels(listed.get(code[:6], "")) + _levels(text)
+            codes.append({"code": code, "path": [p for i, p in enumerate(path) if p.lower() not in [q.lower() for q in path[:i]] or p == "Other"]})
+    return codes
+
+
+READERS = {"UK": read_uk, "India": read_india}
+
+
+def lookalikes(chosen: dict, codes: List[dict]) -> List[dict]:
+    """Codes the list does not tell apart from the chosen one, including itself.
+
+    DGFT leaves out some group headings, so two codes can read the same. A code ending in 00
+    beside more detailed codes means the list has both an old and a new version.
+    """
+    wording = lambda c: re.sub(r"\W", "", " ".join(c["path"]).lower())
+    family = [c for c in codes if c["code"][:6] == chosen["code"][:6]]
+    if len(chosen["code"]) == 8 and len(family) > 1 and any(c["code"].endswith("00") for c in family):
+        return family
+    return [c for c in codes if wording(c) == wording(chosen)]
+
+
 class State(TypedDict):
+    country: str
     product: str
     answers: List[dict]   # {"question", "answer"}
     headings: List[str]   # headings opened in this try
@@ -131,11 +171,11 @@ def fetch_codes(state: State) -> dict:
     if not state["headings"]:
         return {"codes": []}
     with ThreadPoolExecutor(4) as pool:
-        return {"codes": [code for codes in pool.map(read_heading, state["headings"]) for code in codes]}
+        return {"codes": [code for codes in pool.map(READERS[state["country"]], state["headings"]) for code in codes]}
 
 
-CHOOSE = """You are a customs classification specialist. Choose the UK commodity code for the product from the numbered
-OFFICIAL LIST. Use only the product details given. Never invent a detail.
+CHOOSE = """You are a customs classification specialist. Choose the customs code for the product from the numbered
+OFFICIAL LIST of the importing country. Use only the product details given. Never invent a detail.
 
 Reply with exactly one of these:
 
@@ -167,7 +207,12 @@ def choose(state: State) -> dict:
     may_ask = len(state["answers"]) < MAX_QUESTIONS and not_sure < 2  # don't keep asking what they can't answer
     listing = "\n".join(f"{i}. {c['code']}: {' > '.join(c['path'])}" for i, c in enumerate(codes, 1))
     reply = _llm(CHOOSE if may_ask else CHOOSE_LAST, "{facts}\n\nOFFICIAL LIST:\n{listing}", facts=_facts(state), listing=listing)
-    return {"result": parse_choice(reply, codes, may_ask)}
+    result = parse_choice(reply, codes, may_ask)
+    if result["status"] == "match":
+        same = lookalikes(result, codes)
+        if len(same) > 1:
+            result = {"status": "same_wording", "codes": same[:8]}
+    return {"result": result}
 
 
 def parse_choice(reply: str, codes: List[dict], may_ask: bool = True) -> dict:
@@ -221,9 +266,13 @@ def build_graph():
 GRAPH = build_graph()
 
 
-def find_code(product: str, answers: List[dict] = ()) -> dict:
-    result = GRAPH.invoke({"product": product, "answers": list(answers), "headings": [], "tried": [],
+def find_code(product: str, answers: List[dict] = (), country: str = "UK") -> dict:
+    result = GRAPH.invoke({"country": country, "product": product, "answers": list(answers), "headings": [], "tried": [],
                            "tries": 0, "codes": [], "result": {}})["result"]
+    result["country"] = country
+    if country == "India":
+        result["list_date"] = INDIA["date"]
+        return result
     for item in [result] if result["status"] == "match" else result.get("codes", []):
         kind = "headings" if len(item["path"]) == 1 else "commodities"
         item["url"] = f"{PAGE}/{kind}/{item['code'][:4] if kind == 'headings' else item['code']}"
